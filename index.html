@@ -16,18 +16,21 @@
 <p class="muted">احفظ كلمة المرور في مكان آمن. لا يمكن استرداد الذاكرة المشفرة دونها.</p><p id="gate-error" role="alert" class="error"></p>
 </section>
 <div id="app" class="hidden">
-<div class="intro"><div><p class="eyebrow">مساحتك الخاصة</p><h1>أهلًا بك في مركز القرار</h1><p class="muted">استعلم من سجلاتك وأدر أعمالك دون إرسالها إلى خدمة ذكاء اصطناعي.</p></div><span class="status" id="model-status">المحرك غير مشغّل</span></div>
+<div class="intro"><div><p class="eyebrow">مساحتك الخاصة</p><h1>أهلًا بك في مركز القرار</h1><p class="muted">حلّل سجلاتك محليًا، وراجع أولوياتك وتكليفات الوكلاء قبل التنفيذ.</p></div><span class="status" id="model-status">المحرك غير مشغّل</span></div>
 <div class="stats"><article><span>سجلات الذاكرة</span><b id="record-count">0</b></article><article><span>المهام المستوردة</span><b id="task-count">0</b></article><article><span>المصادر</span><b id="source-count">0</b></article></div>
-<nav aria-label="أقسام النظام"><button data-tab="chat" class="active">المساعد</button><button data-tab="desk">القرارات</button><button data-tab="library">الذاكرة</button><button data-tab="settings">الإعدادات</button></nav>
+<nav aria-label="أقسام النظام"><button data-tab="chat" class="active">المساعد</button><button data-tab="desk">القرارات</button><button data-tab="agents">الوكلاء</button><button data-tab="library">الذاكرة</button><button data-tab="settings">الإعدادات</button></nav>
 <section id="chat" class="tab panel">
 <div class="section-head"><div><h2>المساعد الذكي</h2><p class="muted">الاستنتاجات للمراجعة؛ المصادر الأصلية هي المرجع.</p></div><button id="start-model" type="button">تشغيل النموذج المحلي</button></div>
-<p id="model-progress" class="notice">يمكنك البحث في سجلاتك فورًا. المحادثة التوليدية تحتاج تنزيل النموذج في المرة الأولى.</p>
+<p id="model-progress" class="notice">المساعد يعمل الآن بقواعد محلية وسجلاتك. شغّل النموذج التوليدي لتحليل حر؛ التنزيل الأول يحتاج اتصالًا ومساحة ودعم WebGPU.</p>
+<div class="model-controls"><label for="model-choice">النموذج المحلي</label><select id="model-choice"><option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">خفيف · Qwen 0.5B</option><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">أقوى · Qwen 1.5B (مساحة أكبر)</option></select></div>
 <div class="model-controls"><label for="role">مجال المساعدة</label><select id="role"><option value="تنفيذي">مدير مركز القرار</option><option value="تعدين">التعدين والاستكشاف</option><option value="محاسبة">المحاسبة والمالية</option><option value="بحث">البحث العلمي والموسوعة</option><option value="تطوير">التطوير والتقنية</option></select></div>
 <div id="conversation" class="conversation" aria-live="polite"></div>
 <form id="chat-form"><label for="question">سؤالك</label><textarea id="question" rows="3" required placeholder="مثال: ما آخر الخطوات المطلوبة لمشروع فالي؟"></textarea><div class="actions"><button class="primary" id="send" type="submit">إرسال</button><button id="search-question" type="button">بحث في الذاكرة فقط</button></div></form>
 <p id="chat-error" class="error" role="alert"></p>
 </section>
-<section id="desk" class="tab panel hidden"><h2>مركز القرار</h2><p class="muted">لقطة مستوردة، وليست مزامنة حية مع النظام الأصلي.</p><div id="task-list"></div></section>
+<section id="desk" class="tab panel hidden"><h2>مركز القرار</h2><p class="muted">لقطة مستوردة، وليست مزامنة حية مع النظام الأصلي.</p><div id="task-list"></div></section><section id="agents" class="tab panel hidden"><h2>الوكلاء والتكليفات</h2><p class="muted">التكليفات المستوردة تعرض حالة المركز وقت القراءة. المسودة المحلية لا تعني أن وكيلًا بدأ العمل. انسخ التكليف ثم اعتمده داخل محادثة مركز القرار.</p>
+<form id="handoff-form"><label for="route">مسار الوكيل</label><select id="route"><option value="analysis">الإدارة والتحليل</option><option value="operations">التشغيل والتعدين</option><option value="accounting">المالية والمحاسبة</option><option value="research">البحث والموسوعة</option><option value="digest">التلخيص والمتابعة</option></select>
+<label for="handoff-title">عنوان التكليف</label><input id="handoff-title" required maxlength="200"><label for="handoff-request">المطلوب</label><textarea id="handoff-request" rows="3" required maxlength="3000"></textarea><label for="handoff-deliverable">التسليم المطلوب</label><textarea id="handoff-deliverable" rows="2" required maxlength="1500"></textarea><button type="submit" id="save-handoff" class="primary">حفظ مسودة تكليف محلية</button></form><p id="handoff-status" class="notice" role="status"></p><h3>مسوداتك المحلية</h3><div id="local-handoffs"></div><h3>تكليفات مركز القرار المستوردة</h3><div id="center-handoffs"></div></section>
 <section id="library" class="tab panel hidden"><h2>ذاكرة إيتباي</h2><p class="muted">استورد نسخ البيانات والملفات النصية. لا يُستبدل سجل قديم بسجل جديد عند الاستيراد.</p>
 <label class="file-button">استيراد JSON أو TXT أو CSV أو Markdown<input id="import-file" type="file" accept=".json,.txt,.csv,.md" multiple></label>
 <p id="import-status" role="status" class="notice">لم يتم استيراد بيانات بعد.</p><div id="warnings"></div>
@@ -37,10 +40,11 @@
 <div class="settings-row"><div><b>تصدير ذاكرة مشفرة</b><small>احفظ الملف في تطبيق الملفات أو iCloud الخاص بك.</small></div><button id="export">تصدير</button></div>
 <div class="settings-row"><div><b>استعادة ودمج نسخة مشفرة</b><small>لا تحذف السجلات الحالية؛ قد تحتاج كلمة مرور النسخة.</small></div><label class="file-button compact">استعادة<input id="restore" type="file" accept=".json"></label></div>
 <div class="settings-row"><div><b>تثبيت على الآيفون</b><small>من Safari: مشاركة ثم إضافة إلى الشاشة الرئيسية.</small></div></div>
-<div class="settings-row"><div><b>المركز الأصلي</b><small>المعلومات الموجودة فيه تبقى كما هي. لا يتم تعديلها هنا.</small></div></div>
-<p class="notice">النسخة الأولية لا تشغّل وكلاء بشكل تلقائي في الخلفية، ولا تتصل بالواتساب أو البريد. لا توجد رسوم API داخل التطبيق. يلزم اتصال أولي لتنزيل النموذج، وجهاز يدعم WebGPU.</p><p id="settings-status" role="status"></p>
+<div class="settings-row"><div><b>المركز الأصلي</b><small>رابط خاص محفوظ داخل الخزانة. فتح المركز إجراء يدوي؛ لا تُرسل له بيانات تلقائيًا.</small></div></div><form id="center-form"><label for="center-url">رابط مركز القرار الخاص</label><input id="center-url" type="url" placeholder="https://…" required><div class="actions"><button type="submit">حفظ الرابط داخل الخزانة</button><button type="button" id="open-center">فتح المركز</button></div></form>
+<p class="notice">لا توجد رسوم API داخل التطبيق. الربط عبر لقطات خاصة وتكليفات يراجعها المالك، لا مزامنة حية أو تشغيل خلفي على الآيفون. نموذج WebLLM ينزّل مكتبة وأوزانًا خارجية لأول مرة، ولا يرسل التطبيق أسئلتك إلى API توليدي.</p><p id="settings-status" role="status"></p>
 </section>
 </div>
-</main><footer>ITBAY AI · نسخة 0.1 · معالجة محلية</footer>
+</main><footer>ITBAY AI · نسخة 0.2 · معالجة محلية</footer>
 <script type="module" src="./app.js"></script>
 </body></html>
+
