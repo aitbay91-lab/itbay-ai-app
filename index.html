@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12253a"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Itbay AI | مركز القرار المستقل</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="brand"><img src="./icon.png" alt=""><div><strong>ITBAY AI</strong><small>مركز القرار المستقل</small></div></div><button id="lock" class="ghost hidden" type="button">قفل الذاكرة</button></header>
+<main>
+<section id="gate" class="gate panel">
+<div class="seal">◈</div><h1 id="gate-title">أنشئ خزانتك الخاصة</h1><p id="gate-text">ذاكرة مشفّرة تبقى على هذا الجهاز. لا تحتاج إلى حساب ChatGPT ولا إلى مفتاح API.</p>
+<form id="unlock-form"><label for="password">كلمة مرور الخزانة</label><input id="password" type="password" minlength="10" required autocomplete="current-password" placeholder="10 أحرف على الأقل"><button id="unlock-btn" class="primary" type="submit">إنشاء الخزانة</button></form>
+<p class="muted">احفظ كلمة المرور في مكان آمن. لا يمكن استرداد الذاكرة المشفرة دونها.</p><p id="gate-error" role="alert" class="error"></p>
+</section>
+<div id="app" class="hidden">
+<div class="intro"><div><p class="eyebrow">مساحتك الخاصة</p><h1>أهلًا بك في مركز القرار</h1><p class="muted">استعلم من سجلاتك وأدر أعمالك دون إرسالها إلى خدمة ذكاء اصطناعي.</p></div><span class="status" id="model-status">المحرك غير مشغّل</span></div>
+<div class="stats"><article><span>سجلات الذاكرة</span><b id="record-count">0</b></article><article><span>المهام المستوردة</span><b id="task-count">0</b></article><article><span>المصادر</span><b id="source-count">0</b></article></div>
+<nav aria-label="أقسام النظام"><button data-tab="chat" class="active">المساعد</button><button data-tab="desk">القرارات</button><button data-tab="library">الذاكرة</button><button data-tab="settings">الإعدادات</button></nav>
+<section id="chat" class="tab panel">
+<div class="section-head"><div><h2>المساعد الذكي</h2><p class="muted">الاستنتاجات للمراجعة؛ المصادر الأصلية هي المرجع.</p></div><button id="start-model" type="button">تشغيل النموذج المحلي</button></div>
+<p id="model-progress" class="notice">يمكنك البحث في سجلاتك فورًا. المحادثة التوليدية تحتاج تنزيل النموذج في المرة الأولى.</p>
+<div class="model-controls"><label for="role">مجال المساعدة</label><select id="role"><option value="تنفيذي">مدير مركز القرار</option><option value="تعدين">التعدين والاستكشاف</option><option value="محاسبة">المحاسبة والمالية</option><option value="بحث">البحث العلمي والموسوعة</option><option value="تطوير">التطوير والتقنية</option></select></div>
+<div id="conversation" class="conversation" aria-live="polite"></div>
+<form id="chat-form"><label for="question">سؤالك</label><textarea id="question" rows="3" required placeholder="مثال: ما آخر الخطوات المطلوبة لمشروع فالي؟"></textarea><div class="actions"><button class="primary" id="send" type="submit">إرسال</button><button id="search-question" type="button">بحث في الذاكرة فقط</button></div></form>
+<p id="chat-error" class="error" role="alert"></p>
+</section>
+<section id="desk" class="tab panel hidden"><h2>مركز القرار</h2><p class="muted">لقطة مستوردة، وليست مزامنة حية مع النظام الأصلي.</p><div id="task-list"></div></section>
+<section id="library" class="tab panel hidden"><h2>ذاكرة إيتباي</h2><p class="muted">استورد نسخ البيانات والملفات النصية. لا يُستبدل سجل قديم بسجل جديد عند الاستيراد.</p>
+<label class="file-button">استيراد JSON أو TXT أو CSV أو Markdown<input id="import-file" type="file" accept=".json,.txt,.csv,.md" multiple></label>
+<p id="import-status" role="status" class="notice">لم يتم استيراد بيانات بعد.</p><div id="warnings"></div>
+<form id="memory-search"><label for="query">ابحث في السجلات</label><input id="query" type="search" placeholder="اسم المشروع أو الموقع أو الشخص"><button type="submit">بحث</button></form><div id="records"></div>
+</section>
+<section id="settings" class="tab panel hidden"><h2>إدارة الذاكرة والملكية</h2><p class="muted">نسخ احتياطي مشفّر مستقل يمكن استعادته على جهاز آخر بنفس كلمة المرور.</p>
+<div class="settings-row"><div><b>تصدير ذاكرة مشفرة</b><small>احفظ الملف في تطبيق الملفات أو iCloud الخاص بك.</small></div><button id="export">تصدير</button></div>
+<div class="settings-row"><div><b>استعادة ودمج نسخة مشفرة</b><small>لا تحذف السجلات الحالية؛ قد تحتاج كلمة مرور النسخة.</small></div><label class="file-button compact">استعادة<input id="restore" type="file" accept=".json"></label></div>
+<div class="settings-row"><div><b>تثبيت على الآيفون</b><small>من Safari: مشاركة ثم إضافة إلى الشاشة الرئيسية.</small></div></div>
+<div class="settings-row"><div><b>المركز الأصلي</b><small>المعلومات الموجودة فيه تبقى كما هي. لا يتم تعديلها هنا.</small></div></div>
+<p class="notice">النسخة الأولية لا تشغّل وكلاء بشكل تلقائي في الخلفية، ولا تتصل بالواتساب أو البريد. لا توجد رسوم API داخل التطبيق. يلزم اتصال أولي لتنزيل النموذج، وجهاز يدعم WebGPU.</p><p id="settings-status" role="status"></p>
+</section>
+</div>
+</main><footer>ITBAY AI · نسخة 0.1 · معالجة محلية</footer>
+<script type="module" src="./app.js"></script>
+</body></html>
