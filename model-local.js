@@ -45,6 +45,33 @@ export async function startIphoneModel({signal,progress,sourceMode="auto",regist
   };
   const memoryLoad=async()=>{
     progress("تشغيل دون تخزين النموذج في OPFS · تنزيل نحو 429 MB إلى جلسة المتصفح…");
+    const parts=hasLocal&&url!==MODEL.source&&Array.isArray(manifest.parts)?manifest.parts:null;
+    if(parts?.length){
+      if(parts.length>100||parts.some((p,i)=>p.name!==`part-${String(i).padStart(3,"0")}.bin`||!Number.isSafeInteger(p.bytes)||p.bytes<=0||p.bytes>8*1024*1024||!/^([a-f0-9]{64})$/.test(p.sha256))||parts.reduce((a,p)=>a+p.bytes,0)!==MODEL.bytes)throw Error("فهرس أجزاء النموذج غير مطابق");
+      const blobs=[];let loaded=0;
+      for(const [i,p] of parts.entries()){
+        abortCheck(signal);
+        progress("تنزيل جزء "+(i+1)+" من "+parts.length+" · "+Math.floor(loaded/MODEL.bytes*100)+"% · "+mb(loaded)+" / "+mb(MODEL.bytes)+" MiB");
+        let data,lastError;
+        for(let retry=0;retry<2;retry++){
+          try{
+            const res=await fetch(local("runtime/parts/"+p.name),{signal,cache:"no-store"});
+            if(!res.ok)throw Error("HTTP "+res.status);
+            data=await res.arrayBuffer();abortCheck(signal);
+            if(data.byteLength!==p.bytes)throw Error("حجم الجزء غير مطابق");
+            const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),x=>x.toString(16).padStart(2,"0")).join("");
+            if(sha!==p.sha256)throw Error("بصمة الجزء غير مطابقة");
+            lastError=null;break;
+          }catch(e){abortCheck(signal);lastError=e;}
+        }
+        if(lastError)throw lastError;
+        blobs.push(new Blob([data]));loaded+=p.bytes;show({loaded,total:MODEL.bytes});
+      }
+      const blob=new Blob(blobs);
+      if(new TextDecoder().decode(await blob.slice(0,4).arrayBuffer())!=="GGUF")throw Error("ملف النموذج غير صالح");
+      progress("تم التحقق من جميع أجزاء النموذج؛ تهيئة محرك CPU…");
+      await wllama.loadModel([blob],params);return;
+    }
     const res=await fetch(url,{signal,cache:"no-store"});
     if(!res.ok)throw Error("HTTP "+res.status);
     let loaded=0, last=0;
