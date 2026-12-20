@@ -2,3 +2,5 @@
 
 
 @media(max-width:420px){nav{flex-wrap:wrap}nav button{flex:1 1 28%;font-size:14px}.model-controls{align-items:stretch;flex-direction:column;gap:4px}.model-controls label{white-space:normal}}
+
+.sync-panel{margin-bottom:14px}.sync-panel .primary{width:100%;margin-bottom:7px}.sync-panel h2{margin-bottom:4px}.sync-panel .notice{overflow-wrap:anywhere}.sync-panel .actions button{flex:1 1 auto}.sync-panel textarea{max-height:120px}
