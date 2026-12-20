@@ -24,7 +24,7 @@
 <div class="section-head"><div><h2>المساعد الذكي</h2><p class="muted">الاستنتاجات للمراجعة؛ المصادر الأصلية هي المرجع.</p></div><button id="start-model" type="button">تشغيل النموذج المحلي</button></div>
 <p id="model-progress" class="notice">المساعد يعمل الآن بقواعد محلية وسجلاتك. شغّل النموذج التوليدي لتحليل حر؛ التنزيل الأول يحتاج اتصال Wi-Fi ومساحة. محرك الآيفون الجديد GGUF يعمل دون WebGPU ويختبر التوليد محليًا بعد التحميل.</p>
 <div class="model-controls"><label for="model-choice">النموذج المحلي</label><select id="model-choice"><option value="gguf-iphone" selected>آيفون · Qwen GGUF (CPU)</option><option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">خفيف · Qwen 0.5B</option><option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">أقوى · Qwen 1.5B (مساحة أكبر)</option><option value="wasm-qwen">CPU القديم · ONNX (تحميل نحو 512 MB)</option></select></div>
-<div class="actions"><button id="start-cpu" type="button" class="primary">تشغيل محرك الآيفون الجديد</button><button id="cancel-model" type="button" class="hidden">إلغاء التحميل</button><button id="start-direct" type="button">المصدر الأصلي للنموذج</button><button id="diagnose-model" type="button">فحص سبب تعذر التحميل</button></div><p id="model-diagnosis" class="muted" role="status"></p>
+<div class="actions"><button id="start-cpu" type="button" class="primary">تشغيل محرك الآيفون الجديد</button><button id="cancel-model" type="button" class="hidden">إلغاء التحميل</button><button id="start-memory" type="button">تشغيل دون تخزين مؤقت</button><button id="start-direct" type="button">المصدر الأصلي للنموذج</button><button id="diagnose-model" type="button">فحص سبب تعذر التحميل</button></div><p id="model-diagnosis" class="muted" role="status"></p>
 <div class="model-controls"><label for="role">مجال المساعدة</label><select id="role"><option value="تنفيذي">مدير مركز القرار</option><option value="تعدين">التعدين والاستكشاف</option><option value="محاسبة">المحاسبة والمالية</option><option value="بحث">البحث العلمي والموسوعة</option><option value="تطوير">التطوير والتقنية</option></select></div>
 <div id="conversation" class="conversation" aria-live="polite"></div>
 <form id="chat-form"><label for="question">سؤالك</label><textarea id="question" rows="3" required placeholder="مثال: ما آخر الخطوات المطلوبة لمشروع فالي؟"></textarea><div class="actions"><button class="primary" id="send" type="submit">إرسال</button><button id="search-question" type="button">بحث في الذاكرة فقط</button></div></form>
@@ -46,7 +46,7 @@
 <p class="notice">لا توجد رسوم API داخل التطبيق. الجسر يجمع التحديثات الساعية من المركز وينقلها إلى الخزانة عند طلبك؛ لا يعمل مزامنة خلفية على الآيفون ولا يسلّم التكليفات تلقائيًا. نموذج WebLLM ينزّل مكتبة وأوزانًا خارجية لأول مرة، ولا يرسل التطبيق أسئلتك إلى API توليدي.</p><p id="settings-status" role="status"></p>
 </section>
 </div>
-</main><footer>ITBAY AI · نسخة 0.5 · معالجة محلية</footer>
+</main><footer>ITBAY AI · نسخة 0.6 · معالجة محلية</footer>
 <script type="module" src="./app.js"></script>
 </body></html>
 
