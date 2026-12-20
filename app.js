@@ -1,4 +1,4 @@
-import {startIphoneModel} from "./model-local.js";
+import {startIphoneModel} from "./model-local.js?v=0.6.1";
 import {newVault,derive,encrypt,openVault,merge,parseImport,findRecords,conversationQuery,localBrief,evidenceText,reference,makeHandoff,handoffText,safeCenterUrl,makeSyncPending,validSyncPending,decodeSyncPacket,bridgeLink,mergeBridgeBundle} from "./core.js";
 const $=id=>document.getElementById(id);let vault=null,key=null,salt=null,box=null,engine=null,busy=false,modelBusy=false,db=null;
 
