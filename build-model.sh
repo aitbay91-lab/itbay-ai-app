@@ -25,9 +25,20 @@ mv "$tmp/qwen.gguf" "$out/runtime/qwen-q4.gguf"
 curl -fLSs --connect-timeout 15 --max-time 45 "$base/LICENSE" -o "$out/runtime/QWEN-LICENSE.txt"
 python - "$out/runtime" "$sha" <<'PY'
 from pathlib import Path
-import sys,json
+import sys,json,hashlib
 p=Path(sys.argv[1])
 m={'runtime':'4.1.0','modelAvailable':True,'sha256':sys.argv[2],'bytes':(p/'qwen-q4.gguf').stat().st_size,'model':'Qwen2.5-0.5B-Instruct Q4_0','license':'Apache-2.0'}
+parts=p/'parts'
+parts.mkdir(exist_ok=True)
+m['parts']=[]
+with (p/'qwen-q4.gguf').open('rb') as f:
+    i=0
+    while data:=f.read(8*1024*1024):
+        name=f'part-{i:03}.bin'
+        (parts/name).write_bytes(data)
+        m['parts'].append({'name':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
+        i+=1
+assert sum(x['bytes'] for x in m['parts'])==m['bytes']
 (p/'model-manifest.json').write_text(json.dumps(m))
 PY
 du -sh "$out"
