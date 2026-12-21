@@ -21,6 +21,10 @@ jobs:
         run: |
           node --check app.js
           node --check model-local.js
+          node --check recovery-app.js
+          node --check recovery-storage.js
+          node --check recovery-crypto.js
+          node test-recovery.mjs
           bash build-model.sh _site
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -35,3 +39,4 @@ jobs:
       - name: Deploy same Pages URL
         id: deployment
         uses: actions/deploy-pages@v4
+

@@ -2,7 +2,7 @@
 set -euo pipefail
 out="${1:-_site}"
 mkdir -p "$out/runtime/wllama" "$out/runtime/wllama-compat"
-for f in index.html style.css app.js core.js model-local.js sw.js manifest.webmanifest icon.png icon-512.png; do cp "$f" "$out/$f"; done
+for f in recovery.css recovery.html recovery-app.js recovery-crypto.js recovery-storage.js recovery.webmanifest index.html style.css app.js core.js model-local.js sw.js manifest.webmanifest icon.png icon-512.png; do cp "$f" "$out/$f"; done
 touch "$out/.nojekyll"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#12253a"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>ITBAY AI | الخزنة الجديدة</title>
+<link rel="manifest" href="./recovery.webmanifest"><link rel="apple-touch-icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./recovery.css">
+</head>
+<body>
+<header><div class="brand"><img src="./icon.png" alt=""><div><strong>ITBAY AI</strong><small>الخزنة الجديدة المنفصلة</small></div></div><button id="lock" class="ghost hidden" type="button">قفل الذاكرة</button></header>
+<main>
+<section id="gate" class="gate panel">
+<div class="seal">◈</div><h1 id="gate-title">أنشئ خزنتك الجديدة</h1>
+<p id="gate-text">الخزنة الجديدة مستقلة عن الخزنة القديمة. لا نحذف القديمة ولا نغير بياناتها.</p>
+<div class="notice"><b>حماية الخزنة القديمة</b><p>يمكن تنزيل النسخة المشفرة القديمة دون معرفة كلمة مرورها من المتصفح الذي أنشأها. لا يمكن فكها إلا بكلمتها الأصلية.</p><button id="backup-old" type="button">حفظ نسخة مشفرة من الخزنة القديمة</button><p id="backup-old-status" role="status"></p><a href="./index.html">العودة للخزنة القديمة</a></div>
+<form id="unlock-form"><label for="password">كلمة مرور الخزنة الجديدة</label><input id="password" type="password" minlength="12" maxlength="256" required autocomplete="new-password" placeholder="12 حرفًا على الأقل"><div id="confirm-area"><label for="password-confirm">أعد كتابة كلمة المرور</label><input id="password-confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password"></div><button id="unlock-btn" class="primary" type="submit">إنشاء الخزنة الجديدة</button></form>
+<div id="recovery-create" class="hidden notice"><h2>احفظ مفتاح الاسترداد بنفسك</h2><p>هذا المفتاح بديل لكلمة المرور. لن يظهر مجددًا ولن يُرسل لأي خادم أو إلى ChatGPT. خزّنه في مكان آمن منفصل عن النسخة المشفرة.</p><textarea id="recovery-code-display" rows="4" readonly dir="ltr" spellcheck="false"></textarea><div class="actions"><button id="download-recovery" type="button">تنزيل المفتاح</button><button id="copy-recovery" type="button">نسخ المفتاح</button></div><label><input id="recovery-saved" type="checkbox"> حفظت المفتاح وأتحمل مسؤولية عدم مشاركته.</label><button id="finish-create" type="button" class="primary" disabled>حفظ الخزنة وفتحها</button><button id="cancel-create" type="button">إلغاء الإنشاء</button></div>
+<button id="use-recovery" type="button" class="hidden">نسيت كلمة مرور الخزنة الجديدة؟</button>
+<form id="recovery-reset" class="hidden"><h2>استرداد الخزنة الجديدة</h2><label for="recovery-key">مفتاح الاسترداد</label><input type="password" id="recovery-key" required autocomplete="off" spellcheck="false"><label for="reset-password">كلمة المرور الجديدة</label><input type="password" id="reset-password" minlength="12" maxlength="256" required autocomplete="new-password"><label for="reset-confirm">أعد كتابة كلمة المرور</label><input type="password" id="reset-confirm" minlength="12" maxlength="256" required autocomplete="new-password"><button type="submit" id="reset-submit" class="primary">استعادة الخزنة دون حذف السجلات</button><button type="button" id="cancel-reset">إلغاء</button></form>
+<p id="gate-error" role="alert" class="error"></p><p id="gate-status" role="status"></p>
+</section>
+<div id="app" class="hidden">
+<div class="intro"><div><p class="eyebrow">مساحتك الخاصة</p><h1>أهلًا بك في الخزنة الجديدة</h1><p class="muted">حلّل سجلاتك محليًا، وراجع أولوياتك وتكليفات الوكلاء قبل التنفيذ.</p></div><span class="status" id="model-status">المحرك غير مشغّل</span></div>
+<div class="stats"><article><span>سجلات الذاكرة</span><b id="record-count">0</b></article><article><span>المهام المستوردة</span><b id="task-count">0</b></article><article><span>المصادر</span><b id="source-count">0</b></article></div>
+<section class="panel sync-panel" aria-label="ربط الذاكرة"><div><h2>مزامنة الذاكرة الخاصة</h2><p class="muted">انقل سجلات مركز القرار والوكلاء إلى خزانتك مباشرة دون تنزيل الملفات. يُحدّث الجسر الخاص ضمن الدورة الساعية لمركز القرار. لاستلام المستجدات افتح خزانتك واضغط الزر؛ سجّل الدخول إذا طلب المتصفح.</p></div><button id="bridge-sync" type="button" class="primary">ربط وتحديث الذاكرة</button><div id="bridge-status" class="notice" role="status">لم تجرِ مزامنة من الجسر بعد.</div><div id="bridge-pending" class="hidden"><div class="actions"><button id="bridge-reopen" type="button">فتح الجسر الخاص</button><button id="bridge-receive" type="button">استلام الحزمة المنسوخة</button><button id="bridge-cancel" type="button">إلغاء الطلب</button></div><div id="bridge-paste-area" class="hidden"><label for="bridge-paste">الصق الحزمة المشفرة إذا تعذر الاستلام التلقائي</label><textarea id="bridge-paste" rows="2" autocomplete="off"></textarea><button id="bridge-submit-paste" type="button">استلام وحفظ</button></div></div></section>
+<nav aria-label="أقسام النظام"><button data-tab="chat" class="active">المساعد</button><button data-tab="desk">القرارات</button><button data-tab="agents">الوكلاء</button><button data-tab="library">الذاكرة</button><button data-tab="settings">الإعدادات</button></nav>
+<section id="chat" class="tab panel">
+<div class="section-head"><div><h2>المساعد الذكي</h2><p class="muted">الاستنتاجات للمراجعة؛ المصادر الأصلية هي المرجع.</p></div><button id="start-model" type="button">تشغيل النموذج المحلي</button></div>
+<p id="model-progress" class="notice">المساعد يعمل الآن بقواعد محلية وسجلاتك. شغّل النموذج التوليدي لتحليل حر؛ التنزيل الأول يحتاج اتصال Wi-Fi ومساحة. محرك الآيفون الجديد GGUF يعمل دون WebGPU ويختبر التوليد محليًا بعد التحميل.</p>
+<div class="model-controls"><label for="model-choice">النموذج المحلي</label><select id="model-choice"><option value="gguf-iphone" selected>آيفون · Qwen GGUF (CPU)</option></select></div>
+<div class="actions"><button id="start-cpu" type="button" class="primary">تشغيل محرك الآيفون الجديد</button><button id="cancel-model" type="button" class="hidden">إلغاء التحميل</button><button id="start-memory" type="button">تشغيل دون تخزين مؤقت</button><button id="diagnose-model" type="button">فحص سبب تعذر التحميل</button></div><p id="model-diagnosis" class="muted" role="status"></p>
+<div class="model-controls"><label for="role">مجال المساعدة</label><select id="role"><option value="تنفيذي">مدير مركز القرار</option><option value="تعدين">التعدين والاستكشاف</option><option value="محاسبة">المحاسبة والمالية</option><option value="بحث">البحث العلمي والموسوعة</option><option value="تطوير">التطوير والتقنية</option></select></div>
+<div id="conversation" class="conversation" aria-live="polite"></div>
+<form id="chat-form"><label for="question">سؤالك</label><textarea id="question" rows="3" required placeholder="مثال: ما آخر الخطوات المطلوبة لمشروع فالي؟"></textarea><div class="actions"><button class="primary" id="send" type="submit">إرسال</button><button id="search-question" type="button">بحث في الذاكرة فقط</button></div></form>
+<p id="chat-error" class="error" role="alert"></p>
+</section>
+<section id="desk" class="tab panel hidden"><h2>مركز القرار</h2><p class="muted">لقطة مستوردة، وليست مزامنة حية مع النظام الأصلي.</p><div id="task-list"></div></section><section id="agents" class="tab panel hidden"><h2>الوكلاء والتكليفات</h2><p class="muted">التكليفات المستوردة تعرض حالة المركز وقت القراءة. المسودة المحلية لا تعني أن وكيلًا بدأ العمل. انسخ التكليف ثم اعتمده داخل محادثة مركز القرار.</p>
+<form id="handoff-form"><label for="route">مسار الوكيل</label><select id="route"><option value="analysis">الإدارة والتحليل</option><option value="operations">التشغيل والتعدين</option><option value="accounting">المالية والمحاسبة</option><option value="research">البحث والموسوعة</option><option value="digest">التلخيص والمتابعة</option></select>
+<label for="handoff-title">عنوان التكليف</label><input id="handoff-title" required maxlength="200"><label for="handoff-request">المطلوب</label><textarea id="handoff-request" rows="3" required maxlength="3000"></textarea><label for="handoff-deliverable">التسليم المطلوب</label><textarea id="handoff-deliverable" rows="2" required maxlength="1500"></textarea><button type="submit" id="save-handoff" class="primary">حفظ مسودة تكليف محلية</button></form><p id="handoff-status" class="notice" role="status"></p><h3>مسوداتك المحلية</h3><div id="local-handoffs"></div><h3>تكليفات مركز القرار المستوردة</h3><p id="handoff-count" class="muted" role="status"></p><div id="center-handoffs"></div></section>
+<section id="library" class="tab panel hidden"><h2>ذاكرة إيتباي</h2><p class="muted">استورد نسخ البيانات والملفات النصية. لا يُستبدل سجل قديم بسجل جديد عند الاستيراد.</p>
+<label class="file-button">استيراد JSON أو TXT أو CSV أو Markdown<input id="import-file" type="file" accept=".json,.txt,.csv,.md" multiple></label>
+<p id="import-status" role="status" class="notice">لم يتم استيراد بيانات بعد.</p><div id="warnings"></div>
+<form id="memory-search"><label for="query">ابحث في السجلات</label><input id="query" type="search" placeholder="اسم المشروع أو الموقع أو الشخص"><button type="submit">بحث</button></form><div id="records"></div>
+</section>
+<section id="settings" class="tab panel hidden"><h2>إدارة الذاكرة والملكية</h2><p class="muted">نسخ احتياطي مشفّر مستقل يمكن استعادته بكلمة المرور أو مفتاح الاسترداد. لا تشارك المفتاح.</p>
+<div class="settings-row"><div><b>تصدير ذاكرة مشفرة</b><small>احفظ الملف في تطبيق الملفات أو iCloud الخاص بك.</small></div><button id="export">تصدير</button></div>
+<div class="settings-row"><div><b>استعادة ودمج نسخة مشفرة</b><small>لا تحذف السجلات الحالية؛ استخدم كلمة مرور النسخة أو مفتاح استردادها إن كانت جديدة.</small></div><label class="file-button compact">استعادة<input id="restore" type="file" accept=".json"></label></div>
+<div class="notice"><b>الخزنة القديمة منفصلة</b><p>اضغط قفل الذاكرة ثم استخدم زر تنزيل النسخة القديمة. افتحها بكلمة مرورها الأصلية فقط. لا تمسح بيانات Safari.</p></div><div class="settings-row"><div><b>تثبيت على الآيفون</b><small>من Safari: مشاركة ثم إضافة إلى الشاشة الرئيسية.</small></div></div>
+<div class="settings-row"><div><b>المركز الأصلي</b><small>رابط خاص محفوظ داخل الخزانة. فتح المركز إجراء يدوي؛ لا تُرسل له بيانات تلقائيًا.</small></div></div><form id="center-form"><label for="center-url">رابط مركز القرار الخاص</label><input id="center-url" type="url" placeholder="https://…" required><div class="actions"><button type="submit">حفظ الرابط داخل الخزانة</button><button type="button" id="open-center">فتح المركز</button></div></form>
+<p class="notice">لا توجد رسوم API داخل التطبيق. الجسر يجمع التحديثات الساعية من المركز وينقلها إلى الخزانة عند طلبك؛ لا يعمل مزامنة خلفية على الآيفون ولا يسلّم التكليفات تلقائيًا. المسار المحلي للمحرك يعمل عند توفر الملفات على رابط التطبيق؛ تُحظر مكتبات التشغيل الخارجية في هذه الخزنة.</p><p id="settings-status" role="status"></p>
+</section>
+</div>
+</main><footer>ITBAY AI · خزنة الاسترداد · 0.6.2-r1 · معالجة محلية</footer>
+<script type="module" src="./recovery-app.js?v=1"></script>
+</body></html>
+

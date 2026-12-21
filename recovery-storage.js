@@ -1,0 +1,10 @@
+export const LEGACY_DB="itbay-ai-private-v1";
+export const RECOVERY_DB="itbay-ai-private-recovery-v1";
+const STORE="vault",CURRENT="current";
+export function openRecoveryDB(factory=indexedDB){return new Promise((resolve,reject)=>{const req=factory.open(RECOVERY_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error("قاعدة البيانات مشغولة"));});}
+export function readCurrent(db){return new Promise((res,rej)=>{const t=db.transaction(STORE,"readonly"),r=t.objectStore(STORE).get(CURRENT);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error);t.onabort=()=>rej(t.error||Error("Read aborted"));});}
+// Only writes to the new database. Transaction compares the previous ciphertext
+// to prevent stale/concurrent tabs from overwriting newer records.
+export function writeRecovery(db,next,expected){if(db.name!==RECOVERY_DB)return Promise.reject(Error("رفض الكتابة إلى الخزنة القديمة"));return new Promise((resolve,reject)=>{const t=db.transaction(STORE,"readwrite"),s=t.objectStore(STORE),r=s.get(CURRENT);let conflict=false;r.onsuccess=()=>{if(JSON.stringify(r.result||null)!==JSON.stringify(expected||null)){conflict=true;t.abort();return;}s.put(next,CURRENT);};t.oncomplete=resolve;t.onabort=()=>reject(conflict?Error("تغيرت الخزنة في نافذة أخرى؛ أعد فتح التطبيق قبل الحفظ."):t.error||Error("تعذر الحفظ"));t.onerror=()=>reject(t.error||Error("تعذر الحفظ"));});}
+// Read-only, abort creating the old DB if none exists; never alter its schema or record.
+export async function readLegacyBackup(factory=indexedDB){const db=await new Promise((resolve,reject)=>{const req=factory.open(LEGACY_DB);let absent=false;req.onupgradeneeded=()=>{absent=true;req.transaction.abort();};req.onerror=()=>absent?resolve(null):reject(req.error);req.onsuccess=()=>resolve(req.result);req.onblocked=()=>reject(Error("الخزنة القديمة مشغولة"));});if(!db)return null;try{if(!db.objectStoreNames.contains(STORE))return null;return await readCurrent(db);}finally{db.close();}}
